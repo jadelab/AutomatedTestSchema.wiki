@@ -23,3 +23,139 @@ begin
 	customer.sendEmail();
 
 ```
+
+#### Method Overrides
+The following functions are available on ATMockMethod to change the behaviour of a given method call:
+* doNothing() - ensures the normal implementation does not get called, returning null if required.
+* raisesException(errorCode, description) - raises an exception if the method is called.
+* returns(any) - when the method is called it will return the parameter type, which needs to be the same type as the method signature.
+
+#### Method call checks
+The following functions are available on ATMock to test whether an overridden function has been called:
+* methodCalled(receiver,method): Boolean - returns true if the method is called once only on the receiver object.
+* methodCalledCount(receiver,method): Integer - returns the number of times the method is called on the receiver object.
+
+## Sample Schema
+Deploy AutomatedTestSchema_DemoTestDoubles into your Jade environment to see a demonstration of this functionality.
+
+The example uses a basic scenario for launching a missile with the following entities defined: 
+
+```
+Class Missile
+	fire();
+
+Class LaunchCode
+	code  : String;
+	isValid(): Boolean;
+
+Class LaunchControl
+	launchMissile( missile : Missile; launchCode : LaunchCode );
+```
+
+The Missile and LaunchCode classes can be Unit Tested in isolation as they have no dependencies, so no mocking is required. 
+
+Writing Tests for the LaunchControl class takes some more work however, as it depends on the behaviour of the related objects.
+
+#### Overriding the Launch code validation behaviour
+Note in the following example how the default behaviour of returning false was replaced to return true.
+```
+vars
+	launchCode		: LaunchCode;
+	launchCodeMocker	: ATMock;
+	
+begin
+	// default behaviour
+	create launchCode transient;
+	assertTrueMsg( "Launch code cannot be used", not launchCode.isValid() );
+	
+	// override behaviour to mimic a valid code by returning true instead
+	create launchCodeMocker transient;
+	launchCodeMocker.createClass( LaunchCode );
+	launchCodeMocker.methodOverride( LaunchCode::isValid ).returns(true);		
+	
+	launchCode	:= launchCodeMocker.createTransient().LaunchCode;
+	assertTrueMsg( "Launch code can be used", launchCode.isValid() );
+end;
+```
+#### Override the Missile fire behaviour
+Demonstrates how we can prevent the behaviour of a function call, while still proving its called.
+```
+vars
+	missile		: Missile;
+	missileMocker	: ATMock;
+	
+begin
+	create missileMocker transient;
+	missileMocker.createClass( Missile );
+	missileMocker.methodOverride( Missile::fire ).doNothing();
+	
+	missile	:= missileMocker.createTransient().Missile;
+	
+	assertTrueMsg( "Missile::file has not been called", 
+						not missileMocker.methodCalled( missile, Missile::fire ));
+	
+	missile.fire();
+	
+	assertTrueMsg( "Missile::file has been called", 
+						    missileMocker.methodCalled( missile, Missile::fire ));
+end;
+```
+
+#### Test Launch a missile given a valid code
+Make used of our Test doubles to do everything but fire the missile
+```
+vars
+	launchCode		: LaunchCode;
+	missile			: Missile;
+	launchControl		: LaunchControl;
+	fired			: Boolean;
+	
+	launchCodeMocker	: ATMock;
+	missileMocker		: ATMock;
+		
+begin
+	create launchCodeMocker transient;
+	launchCodeMocker.createClass( LaunchCode );
+	launchCodeMocker.methodOverride( LaunchCode::isValid ).returns(true);
+	launchCode	:= launchCodeMocker.createTransient().LaunchCode;	
+
+	create missileMocker transient;
+	missileMocker.createClass( Missile );
+	missileMocker.methodOverride( Missile::fire ).doNothing();
+	missile	:= missileMocker.createTransient().Missile;
+	
+	create launchControl transient;
+	fired	:= launchControl.launchMissile( missile, launchCode );
+	
+	// asserts
+	assertTrueMsg( "Missile fired", fired );
+end;
+```
+
+#### Test Launch fails given an invalid code
+Test that the launch is aborted if the Launch code is invalid
+```
+vars
+	launchCode	: LaunchCode;
+	missile		: Missile;
+	launchControl	: LaunchControl;
+	fired		: Boolean;
+
+	missileMocker	: ATMock;
+		
+begin
+	create launchCode transient;
+
+	create missileMocker transient;
+	missileMocker.createClass( Missile );
+	missileMocker.methodOverride( Missile::fire ).doNothing();
+	missile	:= missileMocker.createTransient().Missile;
+	
+	create launchControl transient;
+	fired	:= launchControl.launchMissile( missile, launchCode );
+	
+	// asserts
+	assertTrueMsg( "Missile did not fire", fired = false );
+	assertTrueMsg( "Missile::file has not been called", not missileMocker.methodCalled( missile, Missile::fire ));
+end;
+```

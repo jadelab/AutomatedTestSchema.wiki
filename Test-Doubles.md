@@ -91,13 +91,13 @@ begin
 	
 	missile	:= missileMocker.createTransient().Missile;
 	
-	assertTrueMsg( "Missile::file has not been called", 
-						not missileMocker.methodCalled( missile, Missile::fire ));
+	assertTrueMsg( "Missile::fire has not been called", 
+				not missileMocker.methodCalled( missile, Missile::fire ));
 	
 	missile.fire();
 	
-	assertTrueMsg( "Missile::file has been called", 
-						    missileMocker.methodCalled( missile, Missile::fire ));
+	assertTrueMsg( "Missile::fire has been called", 
+				missileMocker.methodCalled( missile, Missile::fire ));
 end;
 ```
 
@@ -156,6 +156,7 @@ begin
 	
 	// asserts
 	assertTrueMsg( "Missile did not fire", fired = false );
-	assertTrueMsg( "Missile::file has not been called", not missileMocker.methodCalled( missile, Missile::fire ));
+	assertTrueMsg( "Missile::fire has not been called", 
+		not missileMocker.methodCalled( missile, Missile::fire ));
 end;
 ```

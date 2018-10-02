@@ -3,7 +3,7 @@ This component collates unit tests for execution based on the following criteria
 * Which schema or class the test is located in
 * Which schema or class the test has as a parent
 * Any prefix naming convention of the unit test method
-* [data annotations](https://github.com/jadelab/AutomatedTestSchema/wiki/Annotating-Tests)
+* Commented [Data annotations](https://github.com/jadelab/AutomatedTestSchema/wiki/Annotating-Tests)
 
 Primarily this is used by the [Batch runner](https://github.com/jadelab/AutomatedTestSchema/wiki/Batch-Runner).
 
@@ -19,7 +19,7 @@ begin
 	
 	// specify filters
 
-	write testLocator.allMethods.size());
+	write testLocator.unitTests.size());
 ```
 ### Filter examples
 Find all tests in the environment:

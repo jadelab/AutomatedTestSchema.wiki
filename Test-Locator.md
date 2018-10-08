@@ -8,7 +8,7 @@ This component collates unit tests for execution based on the following criteria
 Primarily this is used by the [Batch runner](https://github.com/jadelab/AutomatedTestSchema/wiki/Batch-Runner).
 
 ## Implementation
-Create an instance of ATLocator, specify your criteria, and the results will appear in ATLocator::allMethods
+Create an instance of ATLocator, specify your criteria, and the results will appear in ATLocator::unitTests
 
 ```
 vars

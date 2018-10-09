@@ -23,12 +23,16 @@ begin
 	customer.sendEmail();
 
 ```
+In terms of whats going on under the hood, the first few lines create a transient class that inherits from Customer. 
+A transient method is then created for the sendMail() function, which allows us to define new and temporary behaviour to execute instead while this object or another is being tested.
 
 #### Method Overrides
 The following functions are available on ATMockMethod to change the behaviour of a given method call:
 * doNothing() - ensures the normal implementation does not get called, returning null if required.
 * raisesException(errorCode, description) - raises an exception if the method is called.
 * returns(any) - when the method is called it will return the parameter type, which needs to be the same type as the method signature.
+* returnsMethodValue(receiver,method) - when the method is called, rather than execute the normal code it will call the param method on the param receiver and call that instead.
+* returnsPropertyValue(receiver,property) - when the method is called, rather than execute the normal code it will instead return the property value on the parameter receiver.
 
 #### Method call checks
 The following functions are available on ATMock to test whether an overridden function has been called:

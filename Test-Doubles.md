@@ -31,8 +31,8 @@ The following functions are available on ATMockMethod to change the behaviour of
 * doNothing() - ensures the normal implementation does not get called, returning null if required.
 * raisesException(errorCode, description) - raises an exception if the method is called.
 * returns(any) - when the method is called it will return the parameter type, which needs to be the same type as the method signature.
-* returnsMethodValue(receiver,method) - when the method is called, rather than execute the normal code it will call the param method on the param receiver and call that instead.
-* returnsPropertyValue(receiver,property) - when the method is called, rather than execute the normal code it will instead return the property value on the parameter receiver.
+* returnsMethodValue(receiver,method) - when the method is called, rather than execute the normal code it will instead call the param method on the param receiver.
+* returnsPropertyValue(receiver,property) - when the method is called, rather than execute the normal code it will instead return the property value as defined by the parameter.
 
 #### Method call checks
 The following functions are available on ATMock to test whether an overridden function has been called:
